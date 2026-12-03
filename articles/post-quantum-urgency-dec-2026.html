@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum, Now — The December 2026 Cryptography Alarm (CISO Brief)</title>
+<meta name="description" content="A CISO-level analysis of the NSA's December 2, 2026 post-quantum advisory, Anthropic's lattice papers, the CIRG and Cloudflare assessments, harvest-now-decrypt-later risk, sector impact and a 2027–2030 migration roadmap.">
+<link rel="canonical" href="https://arvindersingh.me/articles/post-quantum-urgency-dec-2026.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Post-Quantum, Now — The December 2026 Cryptography Alarm">
+<meta property="og:description" content="What the NSA advisory says, what AI actually found, what is and isn't broken, and what to do in 2027.">
+<meta property="og:url" content="https://arvindersingh.me/articles/post-quantum-urgency-dec-2026.html">
+<meta property="og:image" content="https://arvindersingh.me/assets/arvinder-profile-picture.png">
+<meta name="theme-color" content="#0a0f1d">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("theme");
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Tokens mirror the main site (Tailwind slate + indigo, Inter) */
+  :root{
+    --bg:#f8fafc; --surface:#ffffff; --surface-2:#f1f5f9;
+    --ink:#0f172a; --text:#334155; --muted:#64748b; --faint:#94a3b8;
+    --line:#e2e8f0; --line-2:#cbd5e1;
+    --brand:#4f46e5; --brand-2:#6366f1; --brand-soft:#eef2ff; --brand-ink:#3730a3;
+    --blue:#2563eb;
+    --ok:#059669; --ok-soft:#ecfdf5;
+    --warn:#b45309; --warn-soft:#fffbeb;
+    --bad:#dc2626; --bad-soft:#fef2f2;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08);
+  }
+  html.dark{
+    --bg:#0a0f1d; --surface:rgba(15,23,42,.6); --surface-2:#111a2e;
+    --ink:#f1f5f9; --text:#cbd5e1; --muted:#94a3b8; --faint:#64748b;
+    --line:rgba(30,41,59,.9); --line-2:#334155;
+    --brand:#818cf8; --brand-2:#6366f1; --brand-soft:rgba(99,102,241,.14); --brand-ink:#c7d2fe;
+    --blue:#60a5fa;
+    --ok:#34d399; --ok-soft:rgba(16,185,129,.12);
+    --warn:#fbbf24; --warn-soft:rgba(245,158,11,.12);
+    --bad:#f87171; --bad-soft:rgba(239,68,68,.12);
+    --shadow:none;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  h1,h2,h3,h4{color:var(--ink);line-height:1.2;letter-spacing:-.015em;margin:0}
+  p{margin:0 0 1rem}
+  ul,ol{margin:0 0 1rem;padding-left:1.25rem} li{margin:.3rem 0}
+  strong{color:var(--ink);font-weight:600}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1.25rem}
+  .narrow{max-width:48rem}
+
+  /* Injected site nav (scripts/build_nav.py) */
+  .site-nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .site-nav>ul{list-style:none;margin:0 auto;padding:.55rem 1.25rem;max-width:72rem;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;font-size:.875rem}
+  .site-nav li{margin:0}
+  .site-nav>ul>li:first-child>a{font-weight:700;color:var(--ink)}
+  .site-nav>ul>li:first-child{margin-right:auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-nav a{color:var(--text)}
+  .site-nav details{position:relative}
+  .site-nav summary{cursor:pointer;color:var(--text);font-weight:500;list-style:none;padding:.25rem .5rem;border-radius:.5rem}
+  .site-nav summary::-webkit-details-marker{display:none}
+  .site-nav summary::after{content:" ▾";color:var(--faint)}
+  .site-nav summary:hover{background:var(--surface-2)}
+  .site-nav details ul{position:absolute;right:0;top:2.1rem;min-width:18rem;max-width:80vw;list-style:none;margin:0;padding:.4rem;background:var(--bg);border:1px solid var(--line);border-radius:.75rem;box-shadow:0 10px 30px rgba(15,23,42,.15)}
+  .site-nav details ul a{display:block;padding:.45rem .6rem;border-radius:.5rem;line-height:1.35}
+  .site-nav details ul a:hover{background:var(--surface-2);text-decoration:none}
+
+  /* Theme toggle */
+  .theme-btn{position:fixed;right:1rem;bottom:1rem;z-index:60;width:2.75rem;height:2.75rem;border-radius:.75rem;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+  .theme-btn svg{width:1.2rem;height:1.2rem}
+  .theme-btn .moon{display:none} html.dark .theme-btn .moon{display:block} html.dark .theme-btn .sun{display:none}
+
+  /* Building blocks (match main site) */
+  .badge{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);background:var(--brand-soft);color:var(--brand-ink);border-radius:999px;padding:.2rem .7rem;font-size:.75rem;font-weight:600}
+  .chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:.4rem;padding:.1rem .5rem;font-size:.75rem;font-weight:600;color:var(--text)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.5rem;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:1.25rem}
+  @media (min-width:768px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}}
+  .ico{width:1.25rem;height:1.25rem;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ico-box{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.75rem;background:var(--brand-soft);color:var(--brand);flex:none}
+
+  /* Hero */
+  header.hero{padding:3.5rem 0 2rem;position:relative;overflow:hidden}
+  header.hero::before{content:"";position:absolute;right:-8rem;top:-8rem;width:28rem;height:28rem;border-radius:50%;background:radial-gradient(circle,rgba(99,102,241,.22),transparent 65%);pointer-events:none}
+  .hero h1{font-size:clamp(2rem,4.6vw,3.4rem);font-weight:800;margin:1rem 0 .75rem}
+  .hero .kicker{font-size:1.2rem;font-weight:600;color:var(--brand)}
+  .hero .lede{font-size:1.15rem;max-width:46rem;margin-top:1rem}
+  .meta{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;margin-top:1.25rem;font-size:.875rem;color:var(--muted)}
+  .meta img{width:2.25rem;height:2.25rem;border-radius:50%;object-fit:cover;border:2px solid var(--surface)}
+  .tlp{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.06em;background:#000;color:#fff;padding:.2rem .5rem;border-radius:.3rem}
+
+  /* Sections */
+  section{padding:2.75rem 0;border-top:1px solid var(--line)}
+  .sec-head{display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.5rem}
+  .sec-num{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--brand);font-size:.85rem;padding-top:.45rem}
+  section h2{font-size:clamp(1.5rem,2.6vw,2rem);font-weight:800}
+  .sec-sub{color:var(--muted);margin-top:.35rem}
+  h3{font-size:1.15rem;font-weight:700;margin:1.75rem 0 .6rem}
+  h4{font-size:1rem;font-weight:700;margin-bottom:.35rem}
+
+  /* Callouts */
+  .bluf{border:1px solid var(--line);border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:1rem;padding:1.25rem 1.5rem;margin:1.5rem 0}
+  .bluf .lbl{font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+  .bluf p{font-size:1.08rem;color:var(--ink);margin:.35rem 0 0}
+  .note{border-radius:.85rem;padding:1rem 1.15rem;font-size:.94rem;margin:1rem 0;border:1px solid var(--line)}
+  .note.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+  .note.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+  .note.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+  .note b.t{display:block;color:var(--ink);margin-bottom:.2rem}
+  .analysis{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);border:1px solid currentColor;border-radius:.3rem;padding:0 .35rem;margin-right:.35rem;vertical-align:.1em}
+
+  /* Stat tiles */
+  .stat .n{font-size:2rem;font-weight:800;color:var(--ink);line-height:1.1}
+  .stat .l{font-size:.875rem;margin-top:.35rem;color:var(--text)}
+  .stat .s{font-size:.72rem;margin-top:.5rem;color:var(--faint)}
+
+  /* Tables */
+  .tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:1rem;background:var(--surface);margin:1rem 0}
+  .tbl th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;background:var(--surface-2);padding:.75rem 1rem}
+  .tbl td{padding:.75rem 1rem;border-top:1px solid var(--line);vertical-align:top}
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:.1rem .55rem;white-space:nowrap}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.info{background:var(--brand-soft);color:var(--brand)}
+
+  /* Figures */
+  figure{margin:1.5rem 0;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow)}
+  figure svg{display:block;width:100%;height:auto}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:.75rem;line-height:1.5}
+  figcaption b{color:var(--ink)}
+  .f-ink{fill:var(--ink)} .f-text{fill:var(--text)} .f-muted{fill:var(--muted)} .f-faint{fill:var(--faint)}
+  .f-brand{fill:var(--brand)} .f-ok{fill:var(--ok)} .f-warn{fill:var(--warn)} .f-bad{fill:var(--bad)}
+  .f-surface{fill:var(--surface-2)} .f-bg{fill:var(--bg)}
+  .s-line{stroke:var(--line-2)} .s-brand{stroke:var(--brand)} .s-muted{stroke:var(--faint)} .s-ok{stroke:var(--ok)} .s-warn{stroke:var(--warn)} .s-bad{stroke:var(--bad)}
+  svg text{font-family:Inter,system-ui,sans-serif}
+  .sv-mono{font-family:"JetBrains Mono",monospace!important}
+
+  /* Checklists */
+  .check{list-style:none;padding:0}
+  .check li{display:flex;gap:.65rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px dashed var(--line);margin:0}
+  .check li:last-child{border-bottom:0}
+  .check .ico{color:var(--ok);margin-top:.2rem}
+  .check.todo .ico{color:var(--brand)}
+
+  /* Quotes */
+  .q{position:relative;padding-top:.25rem}
+  .q blockquote{margin:0;font-size:1.02rem;color:var(--ink);font-weight:500;line-height:1.55}
+  .q blockquote::before{content:"\201C";font-size:2.6rem;line-height:0;vertical-align:-.85rem;color:var(--brand);margin-right:.15rem;font-weight:800}
+  .q .who{margin-top:.75rem;font-size:.85rem;font-weight:700;color:var(--ink)}
+  .q .role{font-size:.8rem;color:var(--muted)}
+
+  /* TOC */
+  .toc{columns:2;column-gap:2rem;list-style:none;padding:0;font-size:.95rem;counter-reset:t}
+  .toc li{break-inside:avoid;counter-increment:t}
+  .toc li::before{content:counter(t,decimal-leading-zero);font-family:"JetBrains Mono",monospace;color:var(--brand);font-size:.8rem;margin-right:.6rem}
+  @media (max-width:640px){.toc{columns:1}}
+
+  /* Roadmap */
+  .phase{position:relative;padding-left:1.5rem;border-left:2px solid var(--line-2);margin-left:.5rem}
+  .phase+.phase{margin-top:.25rem}
+  .phase::before{content:"";position:absolute;left:-.45rem;top:.35rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--bg)}
+  .phase .when{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:.05em}
+
+  .sources ol{font-size:.88rem;columns:1}
+  .sources li{margin:.45rem 0}
+  footer{border-top:1px solid var(--line);padding:2rem 0 4rem;font-size:.85rem;color:var(--muted)}
+  @media print{.site-nav,.theme-btn{display:none}section{break-inside:avoid-page}body{font-size:12px}}
+</style>
+</head>
+<body>
+<!-- NAV:START -->
+<nav class="site-nav" aria-label="Site navigation">
+  <ul>
+    <li><a href="/index.html">Arvinder Singh | Cybersecurity Delivery &amp; Program Leader (IAM, PAM, MSS, GRC)</a></li>
+    <li>
+      <details><summary>Articles</summary>
+        <ul>
+          <li><a href="/articles/india-deforestation-events.html">Counting the Felled — India&#x27;s Forests, the Shield We&#x27;re Removing, and What&#x27;s Planned Next</a></li>
+          <li><a href="/articles/ffmpeg-ytdlp-bench-manual.html">FFmpeg &amp; yt-dlp — The Bench Manual</a></li>
+          <li><a href="/articles/post-quantum-urgency-dec-2026.html">Post-Quantum, Now — The December 2026 Cryptography Alarm (CISO Brief)</a></li>
+          <li><a href="/articles/punjab-2027-sitrep.html">Punjab 2027 — Sitrep &amp; Strategic Briefing</a></li>
+          <li><a href="/articles/whatsapp-vs-signal.html">The Illusion of Privacy: What WhatsApp Doesn&#x27;t Tell You</a></li>
+          <li><a href="/articles/ai-threat-velocity-vs-remediation.html">The Velocity Gap — AI&#x27;s Asymmetric Impact on Threat Vectors and Vulnerability Remediation</a></li>
+          <li><a href="/articles/rajesh-exports-sebi.html">The ₹15 Lakh Crore Question: Inside the Rajesh Exports Case — arvindersingh.me</a></li>
+        </ul>
+      </details>
+    </li>
+    <li>
+      <details><summary>Games</summary>
+        <ul>
+          <li><a href="/games/animal-dice-v3.html">ਡੰਗਰ DICE</a></li>
+        </ul>
+      </details>
+    </li>
+    <li>
+      <details><summary>Sikhi</summary>
+        <ul>
+          <li><a href="/sikhi/sikh-quiz.html">Sikh History &amp; Rehit Maryada Quiz</a></li>
+        </ul>
+      </details>
+    </li>
+  </ul>
+</nav>
+<!-- NAV:END -->
+
+<button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+  <svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  <svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+</button>
+
+<main>
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+      <span class="badge"><svg class="ico" style="width:.9rem;height:.9rem" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6z"/></svg>Threat intelligence brief</span>
+      <span class="tlp">TLP:CLEAR</span>
+      <span class="chip">Post-quantum cryptography</span>
+      <span class="chip">CNSA 2.0</span>
+    </div>
+    <h1>Post-Quantum, Now</h1>
+    <p class="kicker">The December 2026 cryptography alarm: what changed, what didn't, and what CISOs should do in 2027</p>
+    <p class="lede">In 72 hours, an AI lab published a new theoretical attack on the mathematics behind the NIST post-quantum standards, the NSA told national security systems to "immediately accelerate" their migration, and eight of the largest U.S. technology companies backed the call. This brief separates the signal from the rumour and turns it into a plan.</p>
+    <div class="meta">
+      <img src="/assets/avatar.jpg" alt="" width="36" height="36">
+      <span><strong>Arvinder Singh</strong> · Cybersecurity Delivery &amp; Program Leader, CISM</span>
+      <span>Published 4 December 2026</span>
+      <span>~18 min read</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= EXECUTIVE BRIEF ================= -->
+<section id="brief" style="border-top:0;padding-top:.5rem">
+  <div class="wrap">
+    <div class="bluf">
+      <div class="lbl">Bottom line up front</div>
+      <p>Nothing you run today is known to be broken. But the planning assumption has changed: post-quantum migration is now a <strong>2027 delivery programme</strong>, not a 2030s research topic. Treat it as a strategic call to arms, not a tactical emergency.</p>
+    </div>
+
+    <div class="grid g4" style="margin:1.5rem 0">
+      <div class="card stat"><div class="n">Dec 2</div><div class="l">NSA tells NSS owners, operators and vendors to "immediately accelerate" PQC</div><div class="s">NSA press release &amp; advisory</div></div>
+      <div class="card stat"><div class="n">&gt;2<sup style="font-size:.55em">1000</sup></div><div class="l">Operations CIRG estimates the new attack needs, even at the lowest ML-KEM / ML-DSA levels</div><div class="s">CIRG initial assessment, Nov 30</div></div>
+      <div class="card stat"><div class="n">73%</div><div class="l">Of human traffic to Cloudflare already post-quantum encrypted</div><div class="s">Cloudflare, Dec 1</div></div>
+      <div class="card stat"><div class="n">2027</div><div class="l">New NSS acquisitions must support CNSA 2.0; legacy NSS phased out by 2030</div><div class="s">NSA CNSA 2.0 timeline</div></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <h4 style="display:flex;gap:.5rem;align-items:center;color:var(--bad)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>What changed</h4>
+        <ul>
+          <li>AI systems are now producing <strong>new cryptanalysis</strong>, not just faster exploitation. The discovery curve is no longer set by human researchers alone.</li>
+          <li>The NSA cited <strong>undisclosed</strong> AI-company findings "affecting some cryptography already in use" alongside quantum risk. Details are not public.</li>
+          <li>The U.S. government and eight hyperscalers/AI labs now publicly say <strong>migrate as soon as possible</strong>.</li>
+          <li>Hardware bought in 2027 with classical-only firmware signing will be a liability for its whole service life.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="display:flex;gap:.5rem;align-items:center;color:var(--ok)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>What did not change</h4>
+        <ul>
+          <li><strong>ML-KEM (FIPS 203) and ML-DSA (FIPS 204) are not broken.</strong> Anthropic, CIRG, Cloudflare and the UK NCSC all say deployed systems are unaffected.</li>
+          <li>The published attack is <strong>quantum-only and "galactic"</strong>: theoretically interesting, computationally absurd at real parameters.</li>
+          <li><strong>The RSA-2048 rumours are unfounded.</strong> Nothing published targets RSA or elliptic curves.</li>
+          <li><strong>No cryptographically relevant quantum computer is publicly known to exist.</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- FIGURE 1: exposure matrix -->
+    <figure aria-labelledby="fig1">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Exposure matrix of cryptographic families against three threats">
+        <text x="20" y="28" class="f-muted" font-size="12" font-weight="700" letter-spacing="1">ALGORITHM FAMILY</text>
+        <text x="330" y="28" class="f-muted" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="1">FUTURE QUANTUM (SHOR)</text>
+        <text x="560" y="28" class="f-muted" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="1">NOV 30 LATTICE PAPERS</text>
+        <text x="790" y="28" class="f-muted" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="1">HARVEST-NOW RISK</text>
+        <g font-size="15">
+          <!-- rows -->
+          <g transform="translate(0,48)">
+            <rect x="10" y="0" width="880" height="52" rx="10" class="f-surface"/>
+            <text x="24" y="23" class="f-ink" font-weight="700">RSA / ECDH / ECDSA</text><text x="24" y="42" class="f-muted" font-size="12">Today's TLS, VPN, PKI, code signing</text>
+            <rect x="250" y="12" width="160" height="28" rx="14" class="f-bad" opacity=".16"/><text x="330" y="31" class="f-bad" text-anchor="middle" font-weight="700" font-size="13">Broken by a CRQC</text>
+            <rect x="480" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="560" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Not affected</text>
+            <rect x="710" y="12" width="160" height="28" rx="14" class="f-bad" opacity=".16"/><text x="790" y="31" class="f-bad" text-anchor="middle" font-weight="700" font-size="13">High</text>
+          </g>
+          <g transform="translate(0,110)">
+            <rect x="10" y="0" width="880" height="52" rx="10" class="f-surface"/>
+            <text x="24" y="23" class="f-ink" font-weight="700">ML-KEM / ML-DSA</text><text x="24" y="42" class="f-muted" font-size="12">NIST FIPS 203 / 204 (module lattices)</text>
+            <rect x="250" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="330" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">No practical attack</text>
+            <rect x="480" y="12" width="160" height="28" rx="14" class="f-warn" opacity=".16"/><text x="560" y="31" class="f-warn" text-anchor="middle" font-weight="700" font-size="13">Margin narrowed*</text>
+            <rect x="710" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="790" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Low</text>
+          </g>
+          <g transform="translate(0,172)">
+            <rect x="10" y="0" width="880" height="52" rx="10" class="f-surface"/>
+            <text x="24" y="23" class="f-ink" font-weight="700">Hybrid (X25519 + ML-KEM)</text><text x="24" y="42" class="f-muted" font-size="12">Recommended deployment pattern</text>
+            <rect x="250" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="330" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Protected</text>
+            <rect x="480" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="560" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Protected</text>
+            <rect x="710" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="790" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Low</text>
+          </g>
+          <g transform="translate(0,234)">
+            <rect x="10" y="0" width="880" height="52" rx="10" class="f-surface"/>
+            <text x="24" y="23" class="f-ink" font-weight="700">AES-256 / SHA-384+</text><text x="24" y="42" class="f-muted" font-size="12">Symmetric &amp; hashing</text>
+            <rect x="250" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="330" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Adequate</text>
+            <rect x="480" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="560" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Not affected</text>
+            <rect x="710" y="12" width="160" height="28" rx="14" class="f-ok" opacity=".16"/><text x="790" y="31" class="f-ok" text-anchor="middle" font-weight="700" font-size="13">Low</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption><b>Figure 1. Exposure matrix.</b> *Theoretical quantum attack only, at costs far beyond any foreseeable machine; no classical speed-up. The decisive risk for most organisations is still RSA/ECC key exchange captured today. Hybrid key exchange hedges both failure modes. Source: CIRG, Cloudflare, NSA; analyst synthesis.</figcaption>
+    </figure>
+
+    <h3>Five decisions for the leadership team this quarter</h3>
+    <ul class="check todo">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Name an accountable PQC owner</strong> and fund a cryptographic inventory as a 2027 programme, not a side task.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Freeze classical-only procurement:</strong> from Q1 2027, every RFP asks for ML-KEM/ML-DSA support or a dated roadmap.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Turn on hybrid key exchange</strong> wherever your CDN, browser fleet and TLS libraries already support it. This is the cheapest harvest-now-decrypt-later reduction available.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Rank data by secrecy lifetime.</strong> Anything that must stay confidential past 2035 moves to the front of the queue.</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span><strong>Build crypto-agility in,</strong> so the next algorithm change is a configuration change, not a replacement project.</span></li>
+    </ul>
+
+    <h3>Contents</h3>
+    <ol class="toc">
+      <li><a href="#nsa">The NSA advisory</a></li>
+      <li><a href="#ai">The AI cryptography discoveries</a></li>
+      <li><a href="#response">Government &amp; industry response</a></li>
+      <li><a href="#hndl">Harvest now, decrypt later</a></li>
+      <li><a href="#interim">Technical interim steps</a></li>
+      <li><a href="#sectors">Sector-specific impact</a></li>
+      <li><a href="#quantum">Quantum computing: reality check</a></li>
+      <li><a href="#roadmap">Migration roadmap 2027–2030</a></li>
+      <li><a href="#quotes">Key quotes &amp; sources</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 1. NSA ================= -->
+<section id="nsa">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">01</span><div><h2>The NSA advisory</h2><p class="sec-sub">December 2, 2026 · "Immediate Actions to Push Toward Post-Quantum"</p></div></div>
+    <div class="narrow">
+      <p>On 2 December 2026 the NSA issued a press release and a technical advisory, reported as <em>Immediate Actions to Push Toward Post-Quantum</em> (PP-26-4956), telling the owners, operators and vendors of National Security Systems (NSS) to <strong>"immediately accelerate"</strong> their transition to post-quantum cryptography.</p>
+      <h3>Why it was issued</h3>
+      <p>The trigger was new: the NSA said leading U.S. AI companies had privately disclosed recent discoveries affecting the security of some cryptography already in use. The agency framed that, together with the long-standing quantum concern, as a significant threat to systems protecting sensitive information, and repeated its warning that adversaries are already stockpiling encrypted data to decrypt later.</p>
+      <div class="note warn"><b class="t">Analyst caution</b>The specific disclosures behind the advisory have not been published. The only public AI result, Anthropic's lattice papers, does not threaten deployed systems (§2). Plan on the published guidance, not on rumour about what the undisclosed findings might be.</div>
+      <h3>What it asks NSS owners to do</h3>
+      <ul>
+        <li>Make <strong>CNSA 2.0</strong> the priority, and a hard requirement in new acquisitions.</li>
+        <li><strong>Inventory</strong> quantum-vulnerable cryptographic dependencies and plan their replacement.</li>
+        <li>Design for <strong>future algorithm changes</strong> (crypto-agility), and track and report residual gaps.</li>
+        <li>Address <strong>hardware security components</strong> now. Firmware signatures and hardware roots of trust are hard or impossible to change once fielded, so quantum resistance must be bought in at purchase.</li>
+        <li>Take interim risk-reduction steps where full migration is not yet possible (§5).</li>
+      </ul>
+    </div>
+
+    <!-- FIGURE 2: timeline -->
+    <figure>
+      <svg viewBox="0 0 1000 250" role="img" aria-label="Timeline of post-quantum deadlines from 2026 to 2035">
+        <line x1="40" y1="120" x2="960" y2="120" class="s-line" stroke-width="3"/>
+        <!-- year ticks: 2026 at 60, scale 90/yr -->
+        <g font-size="12" class="f-muted" text-anchor="middle" font-weight="600">
+          <text x="60" y="150">2026</text><text x="150" y="150">2027</text><text x="240" y="150">2028</text><text x="330" y="150">2029</text><text x="420" y="150">2030</text><text x="510" y="150">2031</text><text x="600" y="150">2032</text><text x="690" y="150">2033</text><text x="780" y="150">2034</text><text x="870" y="150">2035</text>
+        </g>
+        <g class="s-line" stroke-width="2"><line x1="60" y1="114" x2="60" y2="126"/><line x1="150" y1="114" x2="150" y2="126"/><line x1="240" y1="114" x2="240" y2="126"/><line x1="330" y1="114" x2="330" y2="126"/><line x1="420" y1="114" x2="420" y2="126"/><line x1="510" y1="114" x2="510" y2="126"/><line x1="600" y1="114" x2="600" y2="126"/><line x1="690" y1="114" x2="690" y2="126"/><line x1="780" y1="114" x2="780" y2="126"/><line x1="870" y1="114" x2="870" y2="126"/></g>
+        <!-- urgency band -->
+        <rect x="128" y="108" width="292" height="24" rx="6" class="f-brand" opacity=".14"/>
+        <!-- events above (US) -->
+        <g font-size="12">
+          <circle cx="135" cy="120" r="7" class="f-bad"/><line x1="135" y1="113" x2="135" y2="70" class="s-bad" stroke-width="1.5"/>
+          <text x="135" y="48" class="f-ink" font-weight="700" text-anchor="middle">Dec 2, 2026</text><text x="135" y="64" class="f-muted" text-anchor="middle">NSA: "immediately accelerate"</text>
+          <circle cx="150" cy="120" r="6" class="f-brand"/><line x1="150" y1="126" x2="150" y2="178" class="s-brand" stroke-width="1.5"/>
+          <text x="156" y="196" class="f-ink" font-weight="700" text-anchor="end">Jan 1, 2027</text><text x="156" y="212" class="f-muted" text-anchor="end">New NSS buys: CNSA 2.0</text>
+          <circle cx="420" cy="120" r="7" class="f-brand"/><line x1="420" y1="113" x2="420" y2="70" class="s-brand" stroke-width="1.5"/>
+          <text x="420" y="32" class="f-ink" font-weight="700" text-anchor="middle">2030</text><text x="420" y="48" class="f-muted" text-anchor="middle">Legacy NSS phased out</text><text x="420" y="64" class="f-muted" text-anchor="middle">EO 14412: PQ key exchange (Dec 31)</text>
+          <circle cx="507" cy="120" r="6" class="f-warn"/><line x1="507" y1="126" x2="507" y2="178" class="s-warn" stroke-width="1.5"/>
+          <text x="507" y="196" class="f-ink" font-weight="700" text-anchor="middle">2031</text><text x="507" y="212" class="f-muted" text-anchor="middle">UK NCSC priority migration</text><text x="507" y="228" class="f-muted" text-anchor="middle">EO 14412: PQ signatures</text>
+          <circle cx="240" cy="120" r="5" class="f-warn"/><line x1="240" y1="126" x2="240" y2="178" class="s-warn" stroke-width="1.5"/>
+          <text x="234" y="196" class="f-ink" font-weight="700" text-anchor="start">2028</text><text x="234" y="212" class="f-muted" text-anchor="start">UK: discovery &amp; plan done</text>
+          <circle cx="870" cy="120" r="8" class="f-ink"/><line x1="870" y1="112" x2="870" y2="70" class="s-muted" stroke-width="1.5"/>
+          <text x="870" y="32" class="f-ink" font-weight="700" text-anchor="middle">2035</text><text x="870" y="48" class="f-muted" text-anchor="middle">CNSA 2.0 complete · NIST IR 8547</text><text x="870" y="64" class="f-muted" text-anchor="middle">disallows RSA/ECC · UK full migration</text>
+        </g>
+      </svg>
+      <figcaption><b>Figure 2. The deadline stack.</b> The shaded band (Dec 2026–2030) is where the December advisory concentrates effort. U.S. federal dates apply to federal and national security systems; private operators inherit them through contracts, regulators and vendors. Sources: NSA, The Hacker News, CSA, UK NCSC.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Milestone</th><th>Scope</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>New commercial NSS equipment must support quantum-resistant (CNSA 2.0) algorithms</td><td>U.S. NSS acquisitions</td><td class="mono">2027-01-01</td><td><span class="pill bad">Weeks away</span></td></tr>
+        <tr><td>Legacy NSS that cannot support CNSA 2.0 phased out</td><td>U.S. NSS</td><td class="mono">2030</td><td><span class="pill warn">Accelerated</span></td></tr>
+        <tr><td>Post-quantum key establishment on high-value / high-impact systems</td><td>U.S. federal (EO 14412, June 2026)</td><td class="mono">2030-12-31</td><td><span class="pill info">Set</span></td></tr>
+        <tr><td>Post-quantum digital signatures on the same systems</td><td>U.S. federal (EO 14412)</td><td class="mono">2031-12-31</td><td><span class="pill info">Set</span></td></tr>
+        <tr><td>Quantum-vulnerable algorithms deprecated, then disallowed</td><td>NIST IR 8547, all users</td><td class="mono">2030 / 2035</td><td><span class="pill info">Set</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ================= 2. AI ================= -->
+<section id="ai">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">02</span><div><h2>The AI cryptography discoveries</h2><p class="sec-sub">Anthropic's lattice papers, the CIRG review, and Cloudflare's analysis</p></div></div>
+    <div class="narrow">
+      <p>After roughly two weeks of social-media rumours, including false claims that RSA had fallen, Anthropic published <strong>four theoretical papers on lattice cryptography on 30 November 2026</strong>, together with machine-checked Lean 4 formalisations. The results were found by an internal research version of Claude.</p>
+      <h3>The four papers in plain terms</h3>
+    </div>
+    <div class="grid g2">
+      <div class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,var(--line))">
+        <div style="display:flex;gap:.75rem;align-items:center"><span class="ico-box" style="background:var(--warn-soft);color:var(--warn)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 19 9l-9.5 9.5H5V14z"/><path d="m12 7 5 5"/></svg></span><h4 style="margin:0">Paper 1 · the offensive result</h4></div>
+        <p style="margin-top:.75rem"><em>Galactic quasi-polynomial quantum algorithms for integral and module lattices.</em> A new <strong>quantum</strong> algorithm against Module-LWE and Module-SIS, the problems under ML-KEM and ML-DSA. Its cost grows quasi-polynomially rather than exponentially in the asymptotic sense, which is why it matters to theorists.</p>
+        <p style="margin:0">At real parameters it is far slower than existing attacks. Anthropic called it "very much theoretical."</p>
+      </div>
+      <div class="card" style="border-color:color-mix(in srgb,var(--ok) 45%,var(--line))">
+        <div style="display:flex;gap:.75rem;align-items:center"><span class="ico-box" style="background:var(--ok-soft);color:var(--ok)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h4 style="margin:0">Papers 2–4 · the defensive results</h4></div>
+        <p style="margin-top:.75rem">The other three papers <strong>strengthen</strong> the case for lattice cryptography, in particular for simpler, less structured lattice designs. CIRG found no quantum improvement against those unstructured lattices.</p>
+        <p style="margin:0">Net effect: the structure that makes ML-KEM/ML-DSA fast is where the theoretical margin narrowed, while the security of the underlying approach was reinforced.</p>
+      </div>
+    </div>
+
+    <!-- FIGURE 3: attack scale -->
+    <figure>
+      <svg viewBox="0 0 900 230" role="img" aria-label="Logarithmic comparison of operation counts">
+        <text x="20" y="26" class="f-muted" font-size="12" font-weight="700" letter-spacing="1">SCALE OF WORK, LOG₂(OPERATIONS)</text>
+        <line x1="250" y1="40" x2="250" y2="200" class="s-line"/>
+        <g font-size="11" class="f-faint" text-anchor="middle"><text x="250" y="218">0</text><text x="452" y="218">256</text><text x="654" y="218">512</text><text x="857" y="218">768+</text></g>
+        <!-- bars: scale ~0.79 px per bit -->
+        <text x="20" y="72" class="f-ink" font-size="13" font-weight="600">AES-128 brute force</text>
+        <rect x="250" y="58" width="101" height="22" rx="5" class="f-ok"/><text x="360" y="74" class="f-text" font-size="12" font-weight="600">2¹²⁸</text>
+        <text x="20" y="112" class="f-ink" font-size="13" font-weight="600">Atoms in observable universe</text>
+        <rect x="250" y="98" width="210" height="22" rx="5" class="f-muted"/><text x="470" y="114" class="f-text" font-size="12" font-weight="600">≈ 2²⁶⁶ (10⁸⁰)</text>
+        <text x="20" y="152" class="f-ink" font-size="13" font-weight="600">New lattice attack, lowest</text>
+        <text x="20" y="168" class="f-ink" font-size="13" font-weight="600">ML-KEM / ML-DSA level</text>
+        <rect x="250" y="142" width="620" height="22" rx="5" class="f-warn"/><text x="862" y="158" class="f-bg" font-size="12" font-weight="800" text-anchor="end">&gt; 2¹⁰⁰⁰ →</text>
+        <text x="20" y="196" class="f-muted" font-size="11">Bar truncated: at true scale it would be ~4× wider than this chart.</text>
+      </svg>
+      <figcaption><b>Figure 3. Why CIRG called the attack "galactic."</b> CIRG estimates the attack needs far more than 2¹⁰⁰⁰ operations even against the weakest standardised parameters, vastly more than the number of atoms in the observable universe. Cloudflare adds that it would need at least billions of logical qubits. Sources: CIRG via The Record; Cloudflare.</figcaption>
+    </figure>
+
+    <div class="narrow">
+      <h3>The Cryptography Incident Review Group (CIRG)</h3>
+      <p>CIRG is a newly formed panel of 21 academic and industry cryptographers, with members from institutions including Stanford, MIT, EPFL and IBM Research. It received Anthropic's results on 16 November and published its <em>Initial Assessment of Anthropic's Findings on Lattice Cryptography</em> alongside the papers on 30 November. Its findings:</p>
+      <ul>
+        <li><strong>No new classical attack</strong> on widely used lattice cryptography.</li>
+        <li><strong>No quantum improvement</strong> against unstructured lattices.</li>
+        <li>The quantum attack "falls far short of compromising the current NIST standards" and is <strong>"galactic"</strong>: theoretically better, practically useless.</li>
+        <li><strong>Open question:</strong> CIRG expects the attack to be improved and flags whether those improvements could reduce the cost of breaking the standards as the key thing to watch. Today there is no sign they would make it practical.</li>
+        <li><strong>Recommendations:</strong> keep migrating to PQC; use the highest security level your systems support; combine schemes built on different mathematical foundations; and NIST should standardise diverse public-key families.</li>
+      </ul>
+      <h3>Cloudflare's technical analysis</h3>
+      <p>In a 1 December post titled "Post-quantum cryptography is still safe", Cloudflare concluded the research does not affect deployed cryptosystems. Its reasons: the algorithms need at least billions of logical qubits, and against real parameters they would be slower than the best known classical attacks. Cloudflare reported that 73% of human traffic to its network is already post-quantum encrypted, typically using ML-KEM in hybrid with a classical algorithm.</p>
+      <h3>Are RSA and elliptic-curve cryptography affected?</h3>
+      <div class="note ok"><b class="t">Not by anything published.</b>The Anthropic papers concern lattices only. CIRG's assessment contains no reference to RSA. RSA Security called the RSA-2048 break reports unfounded. Cloudflare says nothing indicates a practical threat to RSA or ECC.</div>
+      <div class="note bad"><b class="t">But RSA and ECC remain the real long-term exposure.</b>They are the algorithms Shor's algorithm breaks on a sufficiently large quantum computer, so they carry the harvest-now risk. Ironically, the lattice news leaves the <em>replacements</em> standing and the <em>incumbents</em> as vulnerable as they always were. When Cloudflare's CEO was asked whether RSA-2048 had been cracked, he replied that there were "things worse than that"; that remark has not been explained publicly and should not be over-read.</div>
+      <p><span class="analysis">Analysis</span>Two caveats for risk registers. First, Anthropic says its Lean proofs have so far been compared with the papers only by AI models, and independent human review is pending. Second, the NSA's reference to findings "affecting some cryptography already in use" may cover disclosures beyond these papers. Both argue for <strong>hybrid deployments and algorithm diversity</strong>, not for delay.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. RESPONSE ================= -->
+<section id="response">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">03</span><div><h2>Government &amp; industry response</h2><p class="sec-sub">Same direction of travel, deliberately different tone</p></div></div>
+
+    <div class="grid g3">
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3 2 9h20z"/></svg></span><h4 style="margin:0">NSA · CISA · ONCD</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem">A joint statement on 2 December said the AI advances "do not present an immediate and widespread threat" to current cryptography, while noting frontier models had shown they can solve previously unsolved hard problems. It called for upgrades to proceed expeditiously and named energy among sectors getting more federal engagement.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><h4 style="margin:0">UK NCSC</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem">On 1 December the NCSC said the research poses no threat to deployed lattice standards and that its advice "remains unchanged" (CTO Ollie Whitehouse). On 2 December CEO Richard Horne urged high-value data owners to finish highest-priority actions by <strong>1 Jan 2031</strong>, with a measured approach for most. Milestones stay at <strong>2028 / 2031 / 2035</strong>.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span><h4 style="margin:0">Eight-company statement</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem"><strong>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle</strong> backed the government guidance late on 2 December, urging adoption of NIST PQC standards and to "accelerate the migration as soon as possible." It set no product deadlines and did not say which firms were briefed.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 1 0 6 17.5"/><path d="M6 19h11.5"/></svg></span><h4 style="margin:0">Matthew Prince, Cloudflare</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem">Confirmed Cloudflare was briefed and that "it's a big deal", suggested the standards might better be called "post-AI", and advised following the NSA guidance. Cloudflare reportedly pulled its own full-migration goal forward from 2029 to the end of 2027.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span><h4 style="margin:0">Rob Joyce, former NSA</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem">The NSA's former cybersecurity director said people were reading too much into the advisories and listening to conjecture, and called it <strong>"a strategic call to arms"</strong>, not a tactical emergency. His advice: heed the warning, start moving, and don't cancel evening and weekend plans.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h4 style="margin:0">Allies &amp; Congress</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem">Germany's BSI said a threat in the foreseeable future cannot be reliably ruled out. Australia's ASD said continue, accelerate high-risk cases and build agility. Two House Homeland Security Committee members requested a classified briefing from Anthropic and OpenAI.</p>
+      </div>
+    </div>
+    <div class="narrow">
+      <p style="margin-top:1.5rem"><span class="analysis">Analysis</span>Read the statements as one coordinated message in two registers. The NSA advisory sets <strong>urgency</strong> for national security systems; the joint statement and NCSC set <strong>calm</strong> for everyone else. The common instruction to private-sector CISOs is the same: migrate to NIST PQC, start now, prioritise by data lifetime.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. HNDL ================= -->
+<section id="hndl">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">04</span><div><h2>Harvest now, decrypt later</h2><p class="sec-sub">Why urgency does not require a known break</p></div></div>
+    <div class="narrow">
+      <p>An adversary does not need a quantum computer today to profit from one tomorrow. Traffic protected by RSA or elliptic-curve key exchange can be <strong>recorded now</strong> and stored cheaply. If the key exchange is ever broken, by quantum hardware or by an AI-assisted cryptanalytic advance, every recorded session opens. Whatever the data was worth on the day it was captured, minus how much it has aged, is the loss.</p>
+    </div>
+
+    <!-- FIGURE 4: HNDL flow -->
+    <figure>
+      <svg viewBox="0 0 960 220" role="img" aria-label="Harvest now decrypt later attack flow">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="f-muted"/></marker></defs>
+        <g font-size="13">
+          <rect x="20" y="60" width="170" height="96" rx="14" class="f-surface"/>
+          <g transform="translate(88,74)" class="s-brand" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+          <text x="105" y="122" text-anchor="middle" class="f-ink" font-weight="700">1 · Encrypted today</text>
+          <text x="105" y="140" text-anchor="middle" class="f-muted" font-size="11">RSA / ECDH key exchange</text>
+
+          <line x1="195" y1="108" x2="255" y2="108" class="s-muted" stroke-width="2" marker-end="url(#arr)"/>
+          <rect x="260" y="60" width="170" height="96" rx="14" class="f-surface"/>
+          <g transform="translate(333,74)" class="s-bad" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 4 16 3-8h6"/></g>
+          <text x="345" y="122" text-anchor="middle" class="f-ink" font-weight="700">2 · Intercepted</text>
+          <text x="345" y="140" text-anchor="middle" class="f-muted" font-size="11">Taps, BGP hijack, cloud breach</text>
+
+          <line x1="435" y1="108" x2="495" y2="108" class="s-muted" stroke-width="2" marker-end="url(#arr)"/>
+          <rect x="500" y="60" width="170" height="96" rx="14" class="f-surface"/>
+          <g transform="translate(573,74)" class="s-warn" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></g>
+          <text x="585" y="122" text-anchor="middle" class="f-ink" font-weight="700">3 · Stored for years</text>
+          <text x="585" y="140" text-anchor="middle" class="f-muted" font-size="11">Storage is cheap; patience is free</text>
+
+          <line x1="675" y1="108" x2="735" y2="108" class="s-muted" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arr)"/>
+          <rect x="740" y="60" width="200" height="96" rx="14" class="f-bad" opacity=".12"/>
+          <g transform="translate(828,74)" class="s-bad" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></g>
+          <text x="840" y="122" text-anchor="middle" class="f-ink" font-weight="700">4 · Decrypted later</text>
+          <text x="840" y="140" text-anchor="middle" class="f-muted" font-size="11">CRQC or cryptanalytic break</text>
+          <text x="480" y="36" text-anchor="middle" class="f-muted" font-size="12" font-weight="700" letter-spacing="1">THE CAPTURE HAPPENS NOW · THE BREAK CAN HAPPEN ANY TIME BEFORE THE DATA EXPIRES</text>
+          <text x="480" y="196" text-anchor="middle" class="f-brand" font-size="12" font-weight="700">Hybrid ML-KEM key exchange stops step 4 for traffic sent from the day it is switched on. Data already captured stays exposed.</text>
+        </g>
+      </svg>
+      <figcaption><b>Figure 4. The harvest-now, decrypt-later kill chain.</b> The NSA restated on 2 December that adversaries are already collecting encrypted data to decrypt once the capability exists.</figcaption>
+    </figure>
+
+    <!-- FIGURE 5: Mosca -->
+    <figure>
+      <svg viewBox="0 0 960 200" role="img" aria-label="Mosca inequality: data shelf life plus migration time versus time to a cryptographic break">
+        <text x="20" y="26" class="f-muted" font-size="12" font-weight="700" letter-spacing="1">MOSCA'S TEST: IF X + Y &gt; Z, YOU ARE ALREADY LATE</text>
+        <g font-size="12" class="f-faint" text-anchor="middle"><text x="140" y="186">2026</text><text x="340" y="186">2030</text><text x="540" y="186">2034</text><text x="740" y="186">2038</text><text x="900" y="186">2041</text></g>
+        <!-- 50px per year from 2026 at 140 -->
+        <text x="20" y="62" class="f-ink" font-size="13" font-weight="700">Y · Migration</text>
+        <rect x="140" y="48" width="200" height="22" rx="5" class="f-brand"/><text x="240" y="63" class="f-bg" font-size="11" font-weight="700" text-anchor="middle">~4 years for a large estate</text>
+        <text x="20" y="98" class="f-ink" font-size="13" font-weight="700">X · Secrecy life</text>
+        <rect x="340" y="84" width="500" height="22" rx="5" class="f-warn"/><text x="590" y="99" class="f-bg" font-size="11" font-weight="700" text-anchor="middle">Health / classified / IP: 10+ years after migration finishes</text>
+        <text x="20" y="134" class="f-ink" font-size="13" font-weight="700">Z · Break</text>
+        <rect x="140" y="120" width="440" height="22" rx="5" class="f-muted" opacity=".35"/>
+        <line x1="580" y1="80" x2="580" y2="166" class="s-bad" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="590" y="135" class="f-bad" font-size="11" font-weight="700">Illustrative break year: unknown, may be earlier</text>
+        <rect x="580" y="150" width="260" height="14" rx="4" class="f-bad" opacity=".45"/>
+        <text x="850" y="161" class="f-bad" font-size="11" font-weight="700">Exposed window</text>
+      </svg>
+      <figcaption><b>Figure 5. Mosca's inequality, illustrated.</b> X = how long the data must stay secret; Y = how long migration takes; Z = time until a break. Figures are illustrative, not forecasts. The lesson does not depend on the exact Z: long-lived data captured before migration completes is at risk.</figcaption>
+    </figure>
+
+    <h3>What is most at risk</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Data class</th><th>Typical secrecy lifetime</th><th>HNDL priority</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Classified &amp; diplomatic</strong></td><td>25+ years</td><td><span class="pill bad">Critical</span></td><td>The explicit focus of the NSA advisory; adversaries are known collectors.</td></tr>
+        <tr><td><strong>Critical-infrastructure engineering</strong> (grid topology, OT configs, safety logic)</td><td>15–30 years</td><td><span class="pill bad">Critical</span></td><td>Assets run for decades; disclosure enables targeted physical-impact attacks.</td></tr>
+        <tr><td><strong>Health records &amp; genomics</strong></td><td>Lifetime of the patient</td><td><span class="pill bad">Critical</span></td><td>Cannot be rotated like a password; genomic data affects relatives too.</td></tr>
+        <tr><td><strong>Financial records, M&amp;A, trading strategy</strong></td><td>7–10+ years</td><td><span class="pill warn">High</span></td><td>Retention mandates keep data long; deal and identity data stay exploitable.</td></tr>
+        <tr><td><strong>Identity &amp; PKI material</strong> (root keys, firmware signing keys)</td><td>Life of devices</td><td><span class="pill warn">High</span></td><td>A forged signature on long-lived hardware is a supply-chain compromise.</td></tr>
+        <tr><td>Ephemeral session data, public content</td><td>Hours–days</td><td><span class="pill ok">Low</span></td><td>Worthless by the time a break arrives.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="narrow" style="font-size:.88rem;color:var(--muted)"><span class="analysis">Analysis</span>Lifetimes are analyst planning estimates; set your own from retention schedules and regulatory obligations.</p>
+  </div>
+</section>
+
+<!-- ================= 5. INTERIM ================= -->
+<section id="interim">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">05</span><div><h2>Technical interim steps</h2><p class="sec-sub">For estates that cannot fully migrate yet · drawn from the NSA advisory</p></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><h4 style="margin:0">1 · Move TLS to 1.3, enable hybrid PQ</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li>Upgrade TLS services to <strong>TLS 1.3</strong> and enable post-quantum key exchange where available (typically X25519 + ML-KEM-768 hybrid).</li>
+          <li>Start at internet-facing edges, VPN concentrators, and service-to-service traffic carrying long-lived data.</li>
+          <li>Test middleboxes: larger key shares can break legacy inspection appliances.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 22l5-3 5 3-1.5-9.5"/></svg></span><h4 style="margin:0">2 · Stand up PQC-capable CAs &amp; trust roots</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li>Build or procure certificate authorities and trust roots that handle the new algorithms; plan private PKI hierarchies for <strong>ML-DSA</strong>.</li>
+          <li><strong>Reissue certificates</strong> that rely on deprecated algorithms; shorten lifetimes to speed rotation.</li>
+          <li>Prioritise <strong>code- and firmware-signing</strong> keys: they live longest.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><h4 style="margin:0">3 · Apply vendor updates that unlock PQC</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li>Many OSes, libraries, browsers, HSMs, load balancers and VPNs already ship PQC behind a version or a flag. Patch, then switch it on.</li>
+          <li>Ask every critical vendor for a <strong>dated PQC roadmap</strong> and cryptographic bill of materials (CBOM).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h4 style="margin:0">4 · Isolate &amp; monitor what can't be upgraded</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li><strong>Isolate</strong> systems that cannot be upgraded; wrap them in PQ-protected tunnels.</li>
+          <li><strong>Monitor live traffic for weak cryptography</strong>: passive TLS fingerprinting, NDR and flow analysis to find RSA key exchange, TLS 1.0–1.2, SHA-1 and static keys.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn" style="margin-top:1.25rem"><b class="t">CNSA 1.0 as a stop-gap</b>For systems that cannot run CNSA 2.0 yet, the NSA advisory allows moving to <strong>CNSA 1.0</strong> algorithms (for example AES-256, SHA-384, ECDH/ECDSA on P-384, RSA 3072+) as an interim option. It retires weak legacy settings, but is <strong>not</strong> quantum-resistant: pair it with a dated CNSA 2.0 replacement plan.</div>
+  </div>
+</section>
+
+<!-- ================= 6. SECTORS ================= -->
+<section id="sectors">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">06</span><div><h2>Sector-specific impact</h2><p class="sec-sub">Asset lifetimes, not industries, set the urgency</p></div></div>
+
+    <div class="grid g2">
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box" style="background:var(--warn-soft);color:var(--warn)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span><h4 style="margin:0">Energy &amp; utilities (OT/ICS)</h4></div>
+        <p style="margin-top:.75rem;font-size:.94rem"><strong>Context, CERT Polska:</strong> on 29 December 2025 coordinated attacks hit more than 30 wind and solar farms and a combined heat and power plant serving almost half a million customers. CERT Polska called them purely destructive, likening them to deliberate arson: controller firmware was damaged and wipers ran on remote terminal units, cutting remote control although generation continued. Initial access relied on default ICS credentials. Attribution is contested (Static Tundra/Berserk Bear per CERT Polska; Sandworm per ESET and Dragos, as reported).</p>
+        <p style="font-size:.94rem"><strong>Red Tiger Security's view:</strong> founder Jonathan Pollet argues a controller, safety system or switch bought in 2027 will "very likely still be running in the 2040s", so classical-only signing bought now is locked in. Most PLCs and field devices have no cryptography to migrate. Start with remote access, certificates, firmware signing and long-life data, and <strong>fix the purchase order before the controller</strong>. (Red Tiger sells assessments.)</p>
+        <p style="margin:0;font-size:.94rem"><span class="analysis">Analysis</span>The Polish attacks were not cryptographic; they show that OT basics fail first. Do PQC procurement clauses and credential hygiene together.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3 2 9h20z"/></svg></span><h4 style="margin:0">Financial services</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li><strong>Exposure:</strong> interbank messaging, card and payment HSMs, trading links, customer PKI, and long retention mandates.</li>
+          <li><strong>Hardest part:</strong> HSM fleets and payment-scheme dependencies move on scheme timelines, not yours. Engage schemes and HSM vendors in Q1 2027.</li>
+          <li><strong>Quick win:</strong> hybrid TLS on customer-facing and API edges via CDN/WAF providers.</li>
+        </ul>
+        <p style="margin:0;font-size:.88rem;color:var(--muted)"><span class="analysis">Analysis</span>Analyst assessment; no sector-specific regulator action was announced this week.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box" style="background:var(--bad-soft);color:var(--bad)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12H9l1.5-3 3 6 1.5-3h5.8"/></svg></span><h4 style="margin:0">Healthcare &amp; life sciences</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li><strong>Exposure:</strong> records and genomic data with lifetime sensitivity: the textbook harvest-now target.</li>
+          <li><strong>Hardest part:</strong> medical devices with 10–15-year lives and regulated software, where firmware signing cannot be changed easily.</li>
+          <li><strong>Quick win:</strong> hybrid TLS for EHR, HIE and research data transfers; PQC clauses in device procurement.</li>
+        </ul>
+        <p style="margin:0;font-size:.88rem;color:var(--muted)"><span class="analysis">Analysis</span>Analyst assessment based on data lifetimes.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:.6rem;align-items:center"><span class="ico-box"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg></span><h4 style="margin:0">Telecom, government &amp; defence supply chain</h4></div>
+        <ul style="margin-top:.75rem;font-size:.94rem">
+          <li><strong>Defence contractors and NSS vendors:</strong> CNSA 2.0 support is a <strong>bid requirement</strong> from 1 January 2027.</li>
+          <li><strong>Telecom:</strong> backbone links are prime interception points; prioritise PQ protection of signalling and inter-carrier links.</li>
+          <li><strong>GCCs and managed service providers:</strong> expect PQC readiness clauses to flow down from U.S. and UK clients through 2027.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. QUANTUM ================= -->
+<section id="quantum">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">07</span><div><h2>Quantum computing: reality check</h2><p class="sec-sub">Rapid progress, still orders of magnitude from breaking RSA</p></div></div>
+    <div class="narrow">
+      <p>There is <strong>no publicly known cryptographically relevant quantum computer (CRQC)</strong>. What changed in 2025–26 is the quality of qubits, not the existence of a code-breaker:</p>
+      <ul>
+        <li><strong>Quantinuum Helios</strong> (March 2026): 98 physical trapped-ion qubits, computations with up to 48 error-corrected logical qubits and logical gate error rates around 1 in 10,000.</li>
+        <li><strong>IBM and University of Chicago</strong> (July 2026): one of the largest error-correction demonstrations, executing 70 logical qubits on a classically hard sampling problem.</li>
+        <li><strong>USTC Zuchongzhi 3.2</strong> (Dec 2025): 107 qubits with below-threshold error correction; logical errors fall as the code grows.</li>
+      </ul>
+      <p>The theoretical goalposts have moved too. In May 2025 Google's Craig Gidney estimated that RSA-2048 could be factored in <strong>under a week with fewer than one million noisy qubits</strong>, a 20-fold drop from the 2019 estimate of 20 million. That assumes 0.1% gate error and a 1 µs surface-code cycle.</p>
+    </div>
+    <!-- FIGURE 6: qubit gap log chart -->
+    <figure>
+      <svg viewBox="0 0 900 256" role="img" aria-label="Log-scale comparison of today's largest machines against qubits needed to factor RSA-2048">
+        <text x="20" y="26" class="f-muted" font-size="12" font-weight="700" letter-spacing="1">PHYSICAL QUBITS, LOG SCALE</text>
+        <!-- x: log10 from 1 (10) to 7 (10^7): 260 + (log-1)*100 -->
+        <g class="s-line" stroke-width="1"><line x1="260" y1="40" x2="260" y2="200"/><line x1="360" y1="40" x2="360" y2="200" stroke-dasharray="3 4"/><line x1="460" y1="40" x2="460" y2="200" stroke-dasharray="3 4"/><line x1="560" y1="40" x2="560" y2="200" stroke-dasharray="3 4"/><line x1="660" y1="40" x2="660" y2="200" stroke-dasharray="3 4"/><line x1="760" y1="40" x2="760" y2="200" stroke-dasharray="3 4"/><line x1="860" y1="40" x2="860" y2="200" stroke-dasharray="3 4"/></g>
+        <g font-size="11" class="f-faint" text-anchor="middle"><text x="260" y="218">10</text><text x="360" y="218">100</text><text x="460" y="218">1K</text><text x="560" y="218">10K</text><text x="660" y="218">100K</text><text x="760" y="218">1M</text><text x="860" y="218">10M</text></g>
+        <text x="20" y="68" class="f-ink" font-size="13" font-weight="600">Quantinuum Helios (2026)</text>
+        <rect x="260" y="54" width="99" height="22" rx="5" class="f-brand"/><text x="368" y="70" class="f-text" font-size="12" font-weight="600">98</text>
+        <text x="20" y="108" class="f-ink" font-size="13" font-weight="600">Zuchongzhi 3.2 (2025)</text>
+        <rect x="260" y="94" width="103" height="22" rx="5" class="f-brand"/><text x="372" y="110" class="f-text" font-size="12" font-weight="600">107</text>
+        <text x="20" y="148" class="f-ink" font-size="13" font-weight="600">RSA-2048 in &lt;1 week</text>
+        <text x="20" y="164" class="f-muted" font-size="11">Gidney (Google), 2025 estimate</text>
+        <rect x="260" y="134" width="500" height="22" rx="5" class="f-bad"/><text x="752" y="150" class="f-bg" font-size="12" font-weight="800" text-anchor="end">&lt; 1,000,000</text>
+        <text x="20" y="244" class="f-muted" font-size="11">Gap ≈ 4 orders of magnitude, at error rates today's machines only approach</text>
+      </svg>
+      <figcaption><b>Figure 6. The scale gap.</b> Today's leading error-corrected systems have around 100 physical qubits; the best public estimate for breaking RSA-2048 needs just under a million at specified error rates and speeds. Note that Anthropic's lattice attack would need at least billions of <em>logical</em> qubits, per Cloudflare. Sources: Quantinuum via PostQuantum; USTC via PostQuantum; Gidney 2025 (arXiv 2505.15917).</figcaption>
+    </figure>
+    <div class="narrow">
+      <p><span class="analysis">Analysis</span>Don't plan around a "Q-day" date. The gap is large, but estimates have fallen roughly 20× in six years, error correction is now scaling the right way, and nation-state programmes are not fully public. December 2026 adds a second, less predictable axis: AI-driven cryptanalysis. Crypto-agility is the only position that is robust to both.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. ROADMAP ================= -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">08</span><div><h2>Migration roadmap 2027–2030</h2><p class="sec-sub">A practical plan, scaled by organisation size</p></div></div>
+
+    <!-- FIGURE 7: gantt -->
+    <figure>
+      <svg viewBox="0 0 960 300" role="img" aria-label="Gantt chart of migration workstreams from Q1 2027 to 2030">
+        <g font-size="11" class="f-muted" text-anchor="middle" font-weight="700">
+          <text x="300" y="24">Q1 '27</text><text x="390" y="24">Q2 '27</text><text x="480" y="24">Q3 '27</text><text x="570" y="24">Q4 '27</text><text x="680" y="24">2028</text><text x="790" y="24">2029</text><text x="900" y="24">2030</text>
+        </g>
+        <g class="s-line"><line x1="255" y1="34" x2="255" y2="290"/><line x1="345" y1="34" x2="345" y2="290" stroke-dasharray="3 4"/><line x1="435" y1="34" x2="435" y2="290" stroke-dasharray="3 4"/><line x1="525" y1="34" x2="525" y2="290" stroke-dasharray="3 4"/><line x1="615" y1="34" x2="615" y2="290"/><line x1="735" y1="34" x2="735" y2="290" stroke-dasharray="3 4"/><line x1="845" y1="34" x2="845" y2="290" stroke-dasharray="3 4"/></g>
+        <g font-size="12.5" class="f-ink" font-weight="600">
+          <text x="16" y="58">Governance, owner, budget</text>
+          <text x="16" y="90">Cryptographic inventory / CBOM</text>
+          <text x="16" y="122">PQC clauses in procurement</text>
+          <text x="16" y="154">Hybrid TLS at edge &amp; VPN</text>
+          <text x="16" y="186">PQC-capable PKI &amp; code signing</text>
+          <text x="16" y="218">Internal services &amp; data at rest keys</text>
+          <text x="16" y="250">OT / embedded / HSM refresh</text>
+          <text x="16" y="282">Decommission RSA/ECC paths</text>
+        </g>
+        <g>
+          <rect x="258" y="44" width="85" height="20" rx="5" class="f-brand"/>
+          <rect x="258" y="76" width="265" height="20" rx="5" class="f-brand"/><rect x="525" y="76" width="430" height="20" rx="5" class="f-brand" opacity=".3"/>
+          <rect x="258" y="108" width="85" height="20" rx="5" class="f-bad"/><rect x="345" y="108" width="610" height="20" rx="5" class="f-bad" opacity=".25"/>
+          <rect x="348" y="140" width="265" height="20" rx="5" class="f-ok"/>
+          <rect x="438" y="172" width="385" height="20" rx="5" class="f-ok"/>
+          <rect x="528" y="204" width="317" height="20" rx="5" class="f-warn"/>
+          <rect x="618" y="236" width="337" height="20" rx="5" class="f-warn"/>
+          <rect x="738" y="268" width="217" height="20" rx="5" class="f-muted"/>
+        </g>
+        <g font-size="10.5" class="f-bg" font-weight="700"><text x="266" y="58">Set up</text><text x="266" y="90">Discover &amp; rank</text><text x="534" y="90" class="f-text">Keep current (continuous)</text><text x="266" y="122">Mandate</text><text x="356" y="154">Quick win</text><text x="446" y="186">Trust roots first</text><text x="536" y="218">By data lifetime</text><text x="626" y="250">Lifecycle replacement</text><text x="746" y="282">Retire</text></g>
+      </svg>
+      <figcaption><b>Figure 7. Reference plan.</b> Solid = primary delivery window; faded = continuing activity. Compress for national-security suppliers (CNSA 2.0 from 1 Jan 2027); stretch tail work for small organisations that inherit PQC through SaaS and cloud providers.</figcaption>
+    </figure>
+
+    <div class="grid g2">
+      <div>
+        <div class="phase"><div class="when">Q1 2027 · Mobilise</div>
+          <ul class="check todo" style="margin-top:.5rem">
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Appoint an accountable owner; brief the board using this paper's BLUF.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Add PQC requirements (ML-KEM, ML-DSA, crypto-agility, CBOM) to every new RFP and renewal.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Start automated discovery: TLS scans, certificate inventory, code and library scanning, HSM key lists.</span></li>
+          </ul></div>
+        <div class="phase"><div class="when">Q2 2027 · Prioritise</div>
+          <ul class="check todo" style="margin-top:.5rem">
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Rank systems by data secrecy lifetime × exposure; mark "crown-jewel" flows.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Enable hybrid PQ key exchange at CDN, WAF, load balancers and browsers.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Collect dated PQC roadmaps from top-20 vendors; flag gaps as third-party risk.</span></li>
+          </ul></div>
+      </div>
+      <div>
+        <div class="phase"><div class="when">Q3 2027 · Build</div>
+          <ul class="check todo" style="margin-top:.5rem">
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Pilot a PQC-capable private CA; test ML-DSA certificates in a non-production chain.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Migrate VPN and remote-access gateways to hybrid PQ.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Deploy weak-crypto monitoring and a dashboard of % traffic PQ-protected.</span></li>
+          </ul></div>
+        <div class="phase"><div class="when">Q4 2027 · Prove</div>
+          <ul class="check todo" style="margin-top:.5rem">
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Move code and firmware signing to PQ or hybrid signatures for new releases.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Run a crypto-agility drill: swap an algorithm in one service by config only.</span></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Publish a 2028–2030 plan with funding; report % coverage to the board.</span></li>
+          </ul></div>
+      </div>
+    </div>
+
+    <div class="phase" style="margin-top:1rem"><div class="when">2028 → 2030 · Scale &amp; retire</div>
+      <ul class="check todo" style="margin-top:.5rem">
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>2028: inventory complete (matches UK NCSC milestone); all crown-jewel flows on hybrid PQ.</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>2029: internal service mesh, databases and backups re-keyed; HSM and OT refresh following lifecycle.</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>2030: PQ key establishment on all high-value systems; begin disabling RSA/ECC-only paths ahead of 2035.</span></li>
+      </ul></div>
+
+    <h3>Scaled by organisation size</h3>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th></th><th>Small (&lt;500 staff, SaaS-first)</th><th>Mid-size</th><th>Large / regulated / NSS supplier</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Owner</strong></td><td>IT lead, part-time</td><td>Security architect + PMO</td><td>Funded programme, steering committee</td></tr>
+        <tr><td><strong>Inventory</strong></td><td>List of SaaS, VPN, certs, devices</td><td>Automated TLS/cert discovery</td><td>Full CBOM incl. code, HSMs, OT</td></tr>
+        <tr><td><strong>Main lever</strong></td><td>Vendor &amp; cloud choices; keep browsers and OS current</td><td>Hybrid TLS at edge; PQ VPN; vendor clauses</td><td>Private PQ PKI; signing; OT procurement; CNSA 2.0</td></tr>
+        <tr><td><strong>2027 target</strong></td><td>All vendors with a PQC roadmap; edges PQ via provider</td><td>Edge + VPN hybrid; PKI pilot</td><td>Crown jewels hybrid; PQ signing for new firmware</td></tr>
+        <tr><td><strong>By 2030</strong></td><td>No RSA-only external services</td><td>Internal services migrated</td><td>High-value systems PQ; legacy isolated or retired</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ================= 9. QUOTES & SOURCES ================= -->
+<section id="quotes">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-num">09</span><div><h2>Key quotes &amp; sources</h2><p class="sec-sub">Short excerpts, attributed; follow the links for full context</p></div></div>
+    <div class="grid g3">
+      <div class="card q"><blockquote>Immediately accelerate the transition to post-quantum cryptography.</blockquote><div class="who">NSA</div><div class="role">Advisory to NSS owners, operators &amp; vendors, Dec 2</div></div>
+      <div class="card q"><blockquote>Adversaries are already collecting encrypted information to decrypt once the capabilities become available.</blockquote><div class="who">NSA</div><div class="role">Press release, Dec 2 (via Fortune)</div></div>
+      <div class="card q"><blockquote>Do not present an immediate and widespread threat to that cryptography.</blockquote><div class="who">ONCD, NSA &amp; CISA</div><div class="role">Joint statement, Dec 2</div></div>
+      <div class="card q"><blockquote>Accelerate the migration as soon as possible.</blockquote><div class="who">Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle</div><div class="role">Joint industry statement, Dec 2</div></div>
+      <div class="card q"><blockquote>Our advice to organizations remains unchanged.</blockquote><div class="who">Ollie Whitehouse</div><div class="role">CTO, UK NCSC</div></div>
+      <div class="card q"><blockquote>This is a strategic call to arms. It is not a tactical emergency.</blockquote><div class="who">Rob Joyce</div><div class="role">Former NSA Director of Cybersecurity, LinkedIn/X, Dec 3</div></div>
+      <div class="card q"><blockquote>Yes, we were briefed on something. Yes, it's a big deal.</blockquote><div class="who">Matthew Prince</div><div class="role">CEO, Cloudflare, on X</div></div>
+      <div class="card q"><blockquote>We're not doomed … but this is no longer a drill.</blockquote><div class="who">Matthew Prince</div><div class="role">CEO, Cloudflare, X, Dec 3</div></div>
+      <div class="card q"><blockquote>Falls far short of compromising the current NIST standards.</blockquote><div class="who">Cryptography Incident Review Group</div><div class="role">Initial assessment, Nov 30</div></div>
+      <div class="card q"><blockquote>Very much theoretical.</blockquote><div class="who">Anthropic</div><div class="role">On the quantum lattice attack (via The Record)</div></div>
+      <div class="card q"><blockquote>Some are blown up, others flat out wrong.</blockquote><div class="who">Vinod Vaikuntanathan</div><div class="role">MIT, CIRG member, on AI-breaks-crypto rumours</div></div>
+      <div class="card q"><blockquote>Very likely still be running in the 2040s.</blockquote><div class="who">Jonathan Pollet</div><div class="role">Founder, Red Tiger Security, on OT bought in 2027</div></div>
+    </div>
+
+    <div class="sources" style="margin-top:2rem">
+      <h3>Sources</h3>
+      <ol>
+        <li><a href="https://thequantuminsider.com/2026/12/02/nsa-faster-post-quantum-cryptography-migration/" target="_blank" rel="noopener">NSA urges National Security Systems to accelerate PQC migration (press release reprint)</a>, The Quantum Insider, Dec 2–3, 2026</li>
+        <li><a href="https://quantumcomputingreport.com/nsa-advises-immediate-acceleration-of-post-quantum-cryptography-transition-ahead-of-2027-cnsa-2-0-procurement-mandate/" target="_blank" rel="noopener">NSA advises immediate acceleration (PP-26-4956)</a>, Quantum Computing Report, Dec 2, 2026</li>
+        <li><a href="https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html" target="_blank" rel="noopener">NSA urges immediate post-quantum migration after undisclosed AI cryptography discoveries</a>, The Hacker News, Dec 3, 2026</li>
+        <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-nsa-immediate-pqc-directive-private-disclo/" target="_blank" rel="noopener">Urgency from undisclosed findings: the NSA's immediate-PQC advisory</a>, Cloud Security Alliance, Dec 2026</li>
+        <li><a href="https://fortune.com/2026/12/02/days-after-anthropics-cryptography-breakthrough-the-nsa-urges-national-security-systems-to-speed-up-quantum-safe-upgrades/" target="_blank" rel="noopener">Days after Anthropic's cryptography breakthrough, NSA urges quantum-safe upgrades</a>, Fortune, Dec 2, 2026</li>
+        <li><a href="https://breakingdefense.com/2026/12/nsa-urges-immediate-shift-to-post-quantum-encryption-for-national-security-systems/" target="_blank" rel="noopener">NSA urges 'immediate' shift to post-quantum encryption for NSS</a>, Breaking Defense, Dec 2026</li>
+        <li><a href="https://therecord.media/anthropic-quantum-cryptographic-attack-not-a-threat" target="_blank" rel="noopener">AI 'encryption-breaking' discovery is not a threat, cryptographers say</a>, The Record, Dec 2026</li>
+        <li><a href="https://unit42.paloaltonetworks.com/cryptographic-threat-horizon/" target="_blank" rel="noopener">Perspectives on the cryptographic threat horizon</a>, Unit 42, Dec 2026</li>
+        <li><a href="https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security" target="_blank" rel="noopener">Anthropic lattice cryptography FAQ</a>, Tenable, Dec 2026</li>
+        <li><a href="https://www.rsa.com/resources/blog/products-and-solutions/rsa-security-lattice-cryptography-and-rsa-2048/" target="_blank" rel="noopener">RSA Security, lattice cryptography, and RSA-2048</a>, RSA, Dec 2026</li>
+        <li><a href="https://www.internetnews.com/security/anthropic-advances-quantum-attack-research-but-cloudflare-says-encryption-remains-safe/" target="_blank" rel="noopener">Cloudflare says encryption remains safe</a>, InternetNews (summarising Cloudflare blog, Dec 1, 2026)</li>
+        <li><a href="https://www.cybersecuritydive.com/news/ai-encryption-quantum-nsa-cisa-oncd-cryptography-warnings/876273/" target="_blank" rel="noopener">Cybersecurity experts urge calm as government encryption warnings spark confusion</a>, Cybersecurity Dive, Dec 3, 2026</li>
+        <li><a href="https://federalnewsnetwork.com/cybersecurity/2026/12/nsas-cryptography-warning-a-strategic-call-to-arms/" target="_blank" rel="noopener">NSA's cryptography warning a 'strategic call to arms'</a>, Federal News Network, Dec 3, 2026</li>
+        <li><a href="https://cyberinsider.com/nsa-urges-immediate-post-quantum-cryptography-transition/" target="_blank" rel="noopener">NSA urges immediate shift to post-quantum cryptography after AI disclosures</a>, CyberInsider, Dec 3, 2026</li>
+        <li><a href="https://www.redtigersecurity.com/advisory/us-pqc-joint-statement-ot" target="_blank" rel="noopener">For plants, fix the purchase order before the controller</a> and <a href="https://www.redtigersecurity.com/advisory/ncsc-pqc-statement-ot" target="_blank" rel="noopener">NCSC says post-quantum advice is unchanged</a>, Red Tiger Security, Dec 2026</li>
+        <li><a href="https://www.securityweek.com/default-ics-credentials-exploited-in-destructive-attack-on-polish-energy-facilities/" target="_blank" rel="noopener">Default ICS credentials exploited in destructive attack on Polish energy facilities</a>, SecurityWeek (CERT Polska report), 2026</li>
+        <li><a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noopener">How to factor 2048 bit RSA integers with less than a million noisy qubits</a>, C. Gidney, Google Quantum AI, May 2025</li>
+        <li><a href="https://postquantum.com/quantum-research/quantinuum-94-logical-qubits/" target="_blank" rel="noopener">Quantinuum 94 error-detected / 48 error-corrected logical qubits on Helios</a>, PostQuantum, Mar 2026</li>
+        <li><a href="https://newsroom.ibm.com/2026-07-30-ibm-and-the-university-of-chicago-demonstrate-quantum-advantage,-establishing-trusted-quantum-computation-on-logical-circuits" target="_blank" rel="noopener">IBM and University of Chicago demonstrate 70 logical qubits</a>, IBM, Jul 30, 2026</li>
+        <li><a href="https://postquantum.com/sovereignty-geopolitics/china-quantum-ambition/china-quantum-computing-hardware" target="_blank" rel="noopener">China's quantum computing hardware (Zuchongzhi 3.2)</a>, PostQuantum</li>
+      </ol>
+      <div class="note" style="margin-top:1.25rem;font-size:.88rem"><b class="t">Methodology &amp; limits</b>Compiled 3–4 December 2026 from public reporting, official statements and primary papers. The undisclosed AI-company findings referenced by the NSA are not public and are not assessed here. Items marked <span class="analysis">Analysis</span> are the author's judgement. Data lifetimes and roadmap durations are planning estimates, not forecasts. This brief is not legal or compliance advice.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between">
+    <span>&copy; 2026 Arvinder Singh · <a href="/">arvindersingh.me</a></span>
+    <span><a href="/#contact">Need help planning a PQC migration? Brief me in 30 seconds &rarr;</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById("theme-toggle").addEventListener("click", function () {
+    var dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+  });
+</script>
+</body>
+</html>
